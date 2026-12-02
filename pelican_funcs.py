@@ -1,0 +1,268 @@
+"""مولّد تلقائياً — مكتبة pelican لـ APL.
+
+مولد المواقع الثابتة.
+
+كل الأسماء وُلّدت آلياً من معرّفات الحزمة الحقيقية pelican، وتُرجم كل اسم إلى مسار
+Python كامل. كل عنصر يشير إلى كائن Python حقيقي في الحزمة.
+"""
+
+import re
+
+PELICAN_FUNCS = {
+    "بيليكان_اوتوريلود": "pelican.autoreload",
+    "بيليكان_باجيناتور_باج": "pelican.paginator.Page",
+    "بيليكان_باجيناتور_باج_التالي_باج_رقم": "pelican.paginator.Page.next_page_number",
+    "بيليكان_باجيناتور_باج_بدء_فهرس": "pelican.paginator.Page.start_index",
+    "بيليكان_باجيناتور_باج_بريفياوس_باج_رقم": "pelican.paginator.Page.previous_page_number",
+    "بيليكان_باجيناتور_باج_نهاية_فهرس": "pelican.paginator.Page.end_index",
+    "بيليكان_باجيناتور_باج_يملك_التالي": "pelican.paginator.Page.has_next",
+    "بيليكان_باجيناتور_باج_يملك_بريفياوس": "pelican.paginator.Page.has_previous",
+    "بيليكان_باجيناتور_باج_يملك_وثير_باجيس": "pelican.paginator.Page.has_other_pages",
+    "بيليكان_باجيناتور_باجيناتور": "pelican.paginator.Paginator",
+    "بيليكان_باجيناتور_باجيناتور_باج": "pelican.paginator.Paginator.page",
+    "بيليكان_باجيناتور_باجيناتيون_رول": "pelican.paginator.PaginationRule",
+    "بيليكان_بارس_ارجومينتس": "pelican.parse_arguments",
+    "بيليكان_بارس_وفيريديس": "pelican.ParseOverrides",
+    "بيليكان_برينت_سيتينجس": "pelican.PrintSettings",
+    "بيليكان_بيليكان": "pelican.Pelican",
+    "بيليكان_بيليكان_شغّل": "pelican.Pelican.run",
+    "بيليكان_بيليكان_ينيت_بلوجينس": "pelican.Pelican.init_plugins",
+    "بيليكان_بيليكان_ينيت_مسار": "pelican.Pelican.init_path",
+    "بيليكان_تولس_بيليكان_ثيميس_احذف": "pelican.tools.pelican_themes.remove",
+    "بيليكان_تولس_بيليكان_ثيميس_ثيميس": "pelican.tools.pelican_themes.themes",
+    "بيليكان_تولس_بيليكان_ثيميس_سيملينك": "pelican.tools.pelican_themes.symlink",
+    "بيليكان_تولس_بيليكان_ثيميس_قائمة_ثيميس": "pelican.tools.pelican_themes.list_themes",
+    "بيليكان_تولس_بيليكان_ثيميس_كلين": "pelican.tools.pelican_themes.clean",
+    "بيليكان_تولس_بيليكان_ثيميس_مين": "pelican.tools.pelican_themes.main",
+    "بيليكان_تولس_بيليكان_ثيميس_ير": "pelican.tools.pelican_themes.err",
+    "بيليكان_تولس_بيليكان_ثيميس_يس_بروكين_لينك": "pelican.tools.pelican_themes.is_broken_link",
+    "بيليكان_تولس_بيليكان_ثيميس_ينستال": "pelican.tools.pelican_themes.install",
+    "بيليكان_تولس_بيليكان_كويكستارت_اسك": "pelican.tools.pelican_quickstart.ask",
+    "بيليكان_تولس_بيليكان_كويكستارت_اسك_تيميزون": "pelican.tools.pelican_quickstart.ask_timezone",
+    "بيليكان_تولس_بيليكان_كويكستارت_ريندير_جينجا_تيمبلات": "pelican.tools.pelican_quickstart.render_jinja_template",
+    "بيليكان_تولس_بيليكان_كويكستارت_مين": "pelican.tools.pelican_quickstart.main",
+    "بيليكان_تولس_بيليكان_يمبورت_بلوجير_2_فيلدس": "pelican.tools.pelican_import.blogger2fields",
+    "بيليكان_تولس_بيليكان_يمبورت_بويلد_اسيدوك_هيدير": "pelican.tools.pelican_import.build_asciidoc_header",
+    "بيليكان_تولس_بيليكان_يمبورت_بويلد_ماركدون_هيدير": "pelican.tools.pelican_import.build_markdown_header",
+    "بيليكان_تولس_بيليكان_يمبورت_بويلد_هيدير": "pelican.tools.pelican_import.build_header",
+    "بيليكان_تولس_بيليكان_يمبورت_تومبلر_2_فيلدس": "pelican.tools.pelican_import.tumblr2fields",
+    "بيليكان_تولس_بيليكان_يمبورت_جلب_اتاتشمينتس": "pelican.tools.pelican_import.get_attachments",
+    "بيليكان_تولس_بيليكان_يمبورت_جلب_اوت_فيلينام": "pelican.tools.pelican_import.get_out_filename",
+    "بيليكان_تولس_بيليكان_يمبورت_جلب_باندوك_فيرسيون": "pelican.tools.pelican_import.get_pandoc_version",
+    "بيليكان_تولس_بيليكان_يمبورت_جلب_فيلينام": "pelican.tools.pelican_import.get_filename",
+    "بيليكان_تولس_بيليكان_يمبورت_جلب_يكست": "pelican.tools.pelican_import.get_ext",
+    "بيليكان_تولس_بيليكان_يمبورت_حدّث_لينكس_إلى_اتاتشيد_فيليس": "pelican.tools.pelican_import.update_links_to_attached_files",
+    "بيليكان_تولس_بيليكان_يمبورت_دك_2_فيلدس": "pelican.tools.pelican_import.dc2fields",
+    "بيليكان_تولس_بيليكان_يمبورت_دونلود_اتاتشمينتس": "pelican.tools.pelican_import.download_attachments",
+    "بيليكان_تولس_بيليكان_يمبورت_ديكود_وب_كونتينت": "pelican.tools.pelican_import.decode_wp_content",
+    "بيليكان_تولس_بيليكان_يمبورت_ستريب_ميديوم_بوست_كونتينت": "pelican.tools.pelican_import.strip_medium_post_content",
+    "بيليكان_تولس_بيليكان_يمبورت_فيد_2_فيلدس": "pelican.tools.pelican_import.feed2fields",
+    "بيليكان_تولس_بيليكان_يمبورت_فيلدس_2_بيليكان": "pelican.tools.pelican_import.fields2pelican",
+    "بيليكان_تولس_بيليكان_يمبورت_ملف_إلى_ساوب": "pelican.tools.pelican_import.file_to_soup",
+    "بيليكان_تولس_بيليكان_يمبورت_ميديوم_سلوج": "pelican.tools.pelican_import.medium_slug",
+    "بيليكان_تولس_بيليكان_يمبورت_ميديومبوست_2_فيلدس": "pelican.tools.pelican_import.mediumpost2fields",
+    "بيليكان_تولس_بيليكان_يمبورت_ميديومبوستس_2_فيلدس": "pelican.tools.pelican_import.mediumposts2fields",
+    "بيليكان_تولس_بيليكان_يمبورت_مين": "pelican.tools.pelican_import.main",
+    "بيليكان_تولس_بيليكان_يمبورت_وب_2_فيلدس": "pelican.tools.pelican_import.wp2fields",
+    "بيليكان_تولس_بيليكان_يمبورت_يس_باندوك_نيديد": "pelican.tools.pelican_import.is_pandoc_needed",
+    "بيليكان_جلب_إعداد": "pelican.get_config",
+    "بيليكان_جلب_ينستانك": "pelican.get_instance",
+    "بيليكان_جينيراتورس_ارتيكليس_جينيراتور": "pelican.generators.ArticlesGenerator",
+    "بيليكان_جينيراتورس_ارتيكليس_جينيراتور_تشيك_ديسابليد_ريديرس": "pelican.generators.ArticlesGenerator.check_disabled_readers",
+    "بيليكان_جينيراتورس_ارتيكليس_جينيراتور_جينيرات_ارتيكليس": "pelican.generators.ArticlesGenerator.generate_articles",
+    "بيليكان_جينيراتورس_ارتيكليس_جينيراتور_جينيرات_اوتبوت": "pelican.generators.ArticlesGenerator.generate_output",
+    "بيليكان_جينيراتورس_ارتيكليس_جينيراتور_جينيرات_اوثورس": "pelican.generators.ArticlesGenerator.generate_authors",
+    "بيليكان_جينيراتورس_ارتيكليس_جينيراتور_جينيرات_باجيس": "pelican.generators.ArticlesGenerator.generate_pages",
+    "بيليكان_جينيراتورس_ارتيكليس_جينيراتور_جينيرات_بيريود_ارتشيفيس": "pelican.generators.ArticlesGenerator.generate_period_archives",
+    "بيليكان_جينيراتورس_ارتيكليس_جينيراتور_جينيرات_تاجس": "pelican.generators.ArticlesGenerator.generate_tags",
+    "بيليكان_جينيراتورس_ارتيكليس_جينيراتور_جينيرات_درافتس": "pelican.generators.ArticlesGenerator.generate_drafts",
+    "بيليكان_جينيراتورس_ارتيكليس_جينيراتور_جينيرات_ديريكت_تيمبلاتيس": "pelican.generators.ArticlesGenerator.generate_direct_templates",
+    "بيليكان_جينيراتورس_ارتيكليس_جينيراتور_جينيرات_فيدس": "pelican.generators.ArticlesGenerator.generate_feeds",
+    "بيليكان_جينيراتورس_ارتيكليس_جينيراتور_جينيرات_كاتيجوريس": "pelican.generators.ArticlesGenerator.generate_categories",
+    "بيليكان_جينيراتورس_ارتيكليس_جينيراتور_جينيرات_كونتيكست": "pelican.generators.ArticlesGenerator.generate_context",
+    "بيليكان_جينيراتورس_ارتيكليس_جينيراتور_ريفريش_ميتاداتا_ينتيرسيت_لينكس": "pelican.generators.ArticlesGenerator.refresh_metadata_intersite_links",
+    "بيليكان_جينيراتورس_باجيس_جينيراتور": "pelican.generators.PagesGenerator",
+    "بيليكان_جينيراتورس_باجيس_جينيراتور_تشيك_ديسابليد_ريديرس": "pelican.generators.PagesGenerator.check_disabled_readers",
+    "بيليكان_جينيراتورس_باجيس_جينيراتور_جينيرات_اوتبوت": "pelican.generators.PagesGenerator.generate_output",
+    "بيليكان_جينيراتورس_باجيس_جينيراتور_جينيرات_كونتيكست": "pelican.generators.PagesGenerator.generate_context",
+    "بيليكان_جينيراتورس_باجيس_جينيراتور_ريفريش_ميتاداتا_ينتيرسيت_لينكس": "pelican.generators.PagesGenerator.refresh_metadata_intersite_links",
+    "بيليكان_جينيراتورس_بيليكان_تيمبلات_نوت_فاوند": "pelican.generators.PelicanTemplateNotFound",
+    "بيليكان_جينيراتورس_تيمبلات_باجيس_جينيراتور": "pelican.generators.TemplatePagesGenerator",
+    "بيليكان_جينيراتورس_تيمبلات_باجيس_جينيراتور_جينيرات_اوتبوت": "pelican.generators.TemplatePagesGenerator.generate_output",
+    "بيليكان_جينيراتورس_جينيراتور": "pelican.generators.Generator",
+    "بيليكان_جينيراتورس_جينيراتور_أضف_ساورك_مسار": "pelican.generators.Generator.add_source_path",
+    "بيليكان_جينيراتورس_جينيراتور_أضف_ستاتيك_لينكس": "pelican.generators.Generator.add_static_links",
+    "بيليكان_جينيراتورس_جينيراتور_جلب_تيمبلات": "pelican.generators.Generator.get_template",
+    "بيليكان_جينيراتورس_جينيراتور_جلب_فيليس": "pelican.generators.Generator.get_files",
+    "بيليكان_جينيراتورس_ساورك_ملف_جينيراتور": "pelican.generators.SourceFileGenerator",
+    "بيليكان_جينيراتورس_ساورك_ملف_جينيراتور_جينيرات_اوتبوت": "pelican.generators.SourceFileGenerator.generate_output",
+    "بيليكان_جينيراتورس_ساورك_ملف_جينيراتور_جينيرات_كونتيكست": "pelican.generators.SourceFileGenerator.generate_context",
+    "بيليكان_جينيراتورس_ستاتيك_جينيراتور": "pelican.generators.StaticGenerator",
+    "بيليكان_جينيراتورس_ستاتيك_جينيراتور_تشيك_ديسابليد_ريديرس": "pelican.generators.StaticGenerator.check_disabled_readers",
+    "بيليكان_جينيراتورس_ستاتيك_جينيراتور_جينيرات_اوتبوت": "pelican.generators.StaticGenerator.generate_output",
+    "بيليكان_جينيراتورس_ستاتيك_جينيراتور_جينيرات_كونتيكست": "pelican.generators.StaticGenerator.generate_context",
+    "بيليكان_جينيراتورس_كاتشينج_جينيراتور": "pelican.generators.CachingGenerator",
+    "بيليكان_ذاكرة_مؤقتة_ملف_بيانات_كاتشير": "pelican.cache.FileDataCacher",
+    "بيليكان_ذاكرة_مؤقتة_ملف_بيانات_كاتشير_جلب_مخزّن_بيانات": "pelican.cache.FileDataCacher.get_cached_data",
+    "بيليكان_ذاكرة_مؤقتة_ملف_بيانات_كاتشير_ذاكرة_مؤقتة_بيانات": "pelican.cache.FileDataCacher.cache_data",
+    "بيليكان_ذاكرة_مؤقتة_ملف_بيانات_كاتشير_ساف_ذاكرة_مؤقتة": "pelican.cache.FileDataCacher.save_cache",
+    "بيليكان_ذاكرة_مؤقتة_ملف_ستامب_بيانات_كاتشير": "pelican.cache.FileStampDataCacher",
+    "بيليكان_ذاكرة_مؤقتة_ملف_ستامب_بيانات_كاتشير_جلب_مخزّن_بيانات": "pelican.cache.FileStampDataCacher.get_cached_data",
+    "بيليكان_ذاكرة_مؤقتة_ملف_ستامب_بيانات_كاتشير_ذاكرة_مؤقتة_بيانات": "pelican.cache.FileStampDataCacher.cache_data",
+    "بيليكان_رستديريكتيفيس_ابر_رول": "pelican.rstdirectives.abbr_role",
+    "بيليكان_رستديريكتيفيس_ابريفياتيون": "pelican.rstdirectives.abbreviation",
+    "بيليكان_رستديريكتيفيس_بيجمينتس": "pelican.rstdirectives.Pygments",
+    "بيليكان_رستديريكتيفيس_بيجمينتس_شغّل": "pelican.rstdirectives.Pygments.run",
+    "بيليكان_ريديرس_HTML_ريدير": "pelican.readers.HTMLReader",
+    "بيليكان_ريديرس_HTML_ريدير_اقرأ": "pelican.readers.HTMLReader.read",
+    "بيليكان_ريديرس_أساس_ريدير": "pelican.readers.BaseReader",
+    "بيليكان_ريديرس_أساس_ريدير_اقرأ": "pelican.readers.BaseReader.read",
+    "بيليكان_ريديرس_أساس_ريدير_بروسيس_ميتاداتا": "pelican.readers.BaseReader.process_metadata",
+    "بيليكان_ريديرس_أساس_ريدير_ديسابليد_ميساج": "pelican.readers.BaseReader.disabled_message",
+    "بيليكان_ريديرس_افتراضي_ميتاداتا": "pelican.readers.default_metadata",
+    "بيليكان_ريديرس_بارس_مسار_ميتاداتا": "pelican.readers.parse_path_metadata",
+    "بيليكان_ريديرس_بيليكان_HTML_ترانسلاتور": "pelican.readers.PelicanHTMLTranslator",
+    "بيليكان_ريديرس_بيليكان_HTML_ترانسلاتور_ديبارت_ابريفياتيون": "pelican.readers.PelicanHTMLTranslator.depart_abbreviation",
+    "بيليكان_ريديرس_بيليكان_HTML_ترانسلاتور_فيسيت_ابريفياتيون": "pelican.readers.PelicanHTMLTranslator.visit_abbreviation",
+    "بيليكان_ريديرس_بيليكان_HTML_ترانسلاتور_فيسيت_يماج": "pelican.readers.PelicanHTMLTranslator.visit_image",
+    "بيليكان_ريديرس_بيليكان_HTML_وريتير": "pelican.readers.PelicanHTMLWriter",
+    "بيليكان_ريديرس_جد_يمبتي_الت": "pelican.readers.find_empty_alt",
+    "بيليكان_ريديرس_رست_ريدير": "pelican.readers.RstReader",
+    "بيليكان_ريديرس_رست_ريدير_اقرأ": "pelican.readers.RstReader.read",
+    "بيليكان_ريديرس_ريديرس": "pelican.readers.Readers",
+    "بيليكان_ريديرس_ريديرس_اقرأ_ملف": "pelican.readers.Readers.read_file",
+    "بيليكان_ريديرس_ريديرس_تشيك_ملف": "pelican.readers.Readers.check_file",
+    "بيليكان_ريديرس_ريندير_نود_إلى_هتمل": "pelican.readers.render_node_to_html",
+    "بيليكان_ريديرس_ماركدون_ريدير": "pelican.readers.MarkdownReader",
+    "بيليكان_ريديرس_ماركدون_ريدير_اقرأ": "pelican.readers.MarkdownReader.read",
+    "بيليكان_ريديرس_ماركدون_ريدير_ديسابليد_ميساج": "pelican.readers.MarkdownReader.disabled_message",
+    "بيليكان_ريديرس_مسار_ميتاداتا": "pelican.readers.path_metadata",
+    "بيليكان_ريديرس_ينسور_ميتاداتا_قائمة": "pelican.readers.ensure_metadata_list",
+    "بيليكان_سجل_حد_صفّي": "pelican.log.LimitFilter",
+    "بيليكان_سجل_حد_صفّي_صفّي": "pelican.log.LimitFilter.filter",
+    "بيليكان_سجل_حد_لوجير": "pelican.log.LimitLogger",
+    "بيليكان_سجل_حد_لوجير_ديسابل_صفّي": "pelican.log.LimitLogger.disable_filter",
+    "بيليكان_سجل_حد_لوجير_ينابل_صفّي": "pelican.log.LimitLogger.enable_filter",
+    "بيليكان_سجل_سجل_وارنينجس": "pelican.log.log_warnings",
+    "بيليكان_سجل_فاتال_لوجير": "pelican.log.FatalLogger",
+    "بيليكان_سجل_فاتال_لوجير_صفّي": "pelican.log.FatalLogger.filter",
+    "بيليكان_سجل_فيلتيريد_ميساج": "pelican.log.FilteredMessage",
+    "بيليكان_سجل_ينيت": "pelican.log.init",
+    "بيليكان_سيتينجس_اقرأ_سيتينجس": "pelican.settings.read_settings",
+    "بيليكان_سيتينجس_جلب_جينجا_ينفيرونمينت": "pelican.settings.get_jinja_environment",
+    "بيليكان_سيتينجس_جلب_سيتينجس_فروم_ملف": "pelican.settings.get_settings_from_file",
+    "بيليكان_سيتينجس_جلب_سيتينجس_فروم_مودول": "pelican.settings.get_settings_from_module",
+    "بيليكان_سيتينجس_حمّل_ساورك": "pelican.settings.load_source",
+    "بيليكان_سيتينجس_كونفيجور_سيتينجس": "pelican.settings.configure_settings",
+    "بيليكان_سيتينجس_هاندل_ديبريكاتيد_سيتينجس": "pelican.settings.handle_deprecated_settings",
+    "بيليكان_سيرفير_بارس_ارجومينتس": "pelican.server.parse_arguments",
+    "بيليكان_سيرفير_روتيد_HTTP_سيرفير": "pelican.server.RootedHTTPServer",
+    "بيليكان_سيرفير_كومبليكس_HTTP_ريكويست_هاندلير": "pelican.server.ComplexHTTPRequestHandler",
+    "بيليكان_سيرفير_كومبليكس_HTTP_ريكويست_هاندلير_ترانسلات_مسار": "pelican.server.ComplexHTTPRequestHandler.translate_path",
+    "بيليكان_سيرفير_كومبليكس_HTTP_ريكويست_هاندلير_جلب_مسار_ثات_يكسيستس": "pelican.server.ComplexHTTPRequestHandler.get_path_that_exists",
+    "بيليكان_سيرفير_كومبليكس_HTTP_ريكويست_هاندلير_جويس_نوع": "pelican.server.ComplexHTTPRequestHandler.guess_type",
+    "بيليكان_سيرفير_كومبليكس_HTTP_ريكويست_هاندلير_دو_GET": "pelican.server.ComplexHTTPRequestHandler.do_GET",
+    "بيليكان_سيرفير_كومبليكس_HTTP_ريكويست_هاندلير_سجل_ميساج": "pelican.server.ComplexHTTPRequestHandler.log_message",
+    "بيليكان_كونتينتس_ارتيكل": "pelican.contents.Article",
+    "بيليكان_كونتينتس_باج": "pelican.contents.Page",
+    "بيليكان_كونتينتس_ستاتيك": "pelican.contents.Static",
+    "بيليكان_كونتينتس_ستاتيك_اتاتش_إلى": "pelican.contents.Static.attach_to",
+    "بيليكان_كونتينتس_سكيب_ستوب": "pelican.contents.SkipStub",
+    "بيليكان_كونتينتس_سكيب_ستوب_يس_فاليد": "pelican.contents.SkipStub.is_valid",
+    "بيليكان_كونتينتس_كونتينت": "pelican.contents.Content",
+    "بيليكان_كونتينتس_كونتينت_جلب_ريلاتيف_ساورك_مسار": "pelican.contents.Content.get_relative_source_path",
+    "بيليكان_كونتينتس_كونتينت_جلب_ستاتيك_لينكس": "pelican.contents.Content.get_static_links",
+    "بيليكان_كونتينتس_كونتينت_جلب_سوماري": "pelican.contents.Content.get_summary",
+    "بيليكان_كونتينتس_كونتينت_جلب_سيتيورل": "pelican.contents.Content.get_siteurl",
+    "بيليكان_كونتينتس_كونتينت_جلب_كونتينت": "pelican.contents.Content.get_content",
+    "بيليكان_كونتينتس_كونتينت_جلب_ورل_سيتينج": "pelican.contents.Content.get_url_setting",
+    "بيليكان_كونتينتس_كونتينت_ريفريش_ميتاداتا_ينتيرسيت_لينكس": "pelican.contents.Content.refresh_metadata_intersite_links",
+    "بيليكان_كونتينتس_كونتينت_يس_فاليد": "pelican.contents.Content.is_valid",
+    "بيليكان_ليستين": "pelican.listen",
+    "بيليكان_مين": "pelican.main",
+    "بيليكان_وتيلس_انتظار_فور_تشانجيس": "pelican.utils.wait_for_changes",
+    "بيليكان_وتيلس_انسخ": "pelican.utils.copy",
+    "بيليكان_وتيلس_انسخ_ملف": "pelican.utils.copy_file",
+    "بيليكان_وتيلس_بروسيس_ترانسلاتيونس": "pelican.utils.process_translations",
+    "بيليكان_وتيلس_بوسيكسيز_مسار": "pelican.utils.posixize_path",
+    "بيليكان_وتيلس_بيليكان_افتح": "pelican.utils.pelican_open",
+    "بيليكان_وتيلس_تاريخ_فورماتير": "pelican.utils.DateFormatter",
+    "بيليكان_وتيلس_ترونكات_هتمل_باراجرافس": "pelican.utils.truncate_html_paragraphs",
+    "بيليكان_وتيلس_ترونكات_هتمل_كلمات": "pelican.utils.truncate_html_words",
+    "بيليكان_وتيلس_تيمبوراري_لغة": "pelican.utils.temporary_locale",
+    "بيليكان_وتيلس_جلب_تاريخ": "pelican.utils.get_date",
+    "بيليكان_وتيلس_جلب_ريلاتيف_مسار": "pelican.utils.get_relative_path",
+    "بيليكان_وتيلس_جلب_وريجينال_عناصر": "pelican.utils.get_original_items",
+    "بيليكان_وتيلس_ديبريكاتيد_اتريبوت": "pelican.utils.deprecated_attribute",
+    "بيليكان_وتيلس_ساف_تاريخ_ووقت": "pelican.utils.SafeDatetime",
+    "بيليكان_وتيلس_ساف_تاريخ_ووقت_سترفتيم": "pelican.utils.SafeDatetime.strftime",
+    "بيليكان_وتيلس_سانيتيسيد_اربط": "pelican.utils.sanitised_join",
+    "بيليكان_وتيلس_سترفتيم": "pelican.utils.strftime",
+    "بيليكان_وتيلس_ستريب_توك_يليمينتس_فروم_هتمل": "pelican.utils.strip_toc_elements_from_html",
+    "بيليكان_وتيلس_سلوجيفي": "pelican.utils.slugify",
+    "بيليكان_وتيلس_ضبط_تاريخ_تزينفو": "pelican.utils.set_date_tzinfo",
+    "بيليكان_وتيلس_قسّم_كل": "pelican.utils.split_all",
+    "بيليكان_وتيلس_كلين_اوتبوت_دير": "pelican.utils.clean_output_dir",
+    "بيليكان_وتيلس_مسار_إلى_ملف_ورل": "pelican.utils.path_to_file_url",
+    "بيليكان_وتيلس_مسار_إلى_ورل": "pelican.utils.path_to_url",
+    "بيليكان_وتيلس_مكدير_ب": "pelican.utils.mkdir_p",
+    "بيليكان_وتيلس_ملف_تشانج_صفّي": "pelican.utils.FileChangeFilter",
+    "بيليكان_وتيلس_ملف_سوفيكس": "pelican.utils.file_suffix",
+    "بيليكان_وتيلس_ميب_بلوراليز": "pelican.utils.maybe_pluralize",
+    "بيليكان_وتيلس_ميمويزيد": "pelican.utils.memoized",
+    "بيليكان_وتيلس_وردير_كونتينت": "pelican.utils.order_content",
+    "بيليكان_ورلورابيرس_URL_غلاف": "pelican.urlwrappers.URLWrapper",
+    "بيليكان_ورلورابيرس_URL_غلاف_اس_قاموس": "pelican.urlwrappers.URLWrapper.as_dict",
+    "بيليكان_ورلورابيرس_اوثور": "pelican.urlwrappers.Author",
+    "بيليكان_ورلورابيرس_تاج": "pelican.urlwrappers.Tag",
+    "بيليكان_ورلورابيرس_كاتيجوري": "pelican.urlwrappers.Category",
+    "بيليكان_وريتيرس_ملف_وفيروريت_فيليد_خطأ": "pelican.writers.FileOverwriteFailedError",
+    "بيليكان_وريتيرس_وريتير": "pelican.writers.Writer",
+    "بيليكان_وريتيرس_وريتير_اكتب_فيد": "pelican.writers.Writer.write_feed",
+    "بيليكان_وريتيرس_وريتير_اكتب_ملف": "pelican.writers.Writer.write_file",
+}
+
+PELICAN_CONSTS = {
+    "بيليكان_افتراضي_إعداد_NAME": "pelican.DEFAULT_CONFIG_NAME",
+    "بيليكان_سجل_حد_صفّي_LOGS_DEDUP_MIN_LEVEL": "pelican.log.LimitFilter.LOGS_DEDUP_MIN_LEVEL",
+    "بيليكان_سيتينجس_افتراضي_THEME": "pelican.settings.DEFAULT_THEME",
+    "بيليكان_وتيلس_TYPE_تشيكينج": "pelican.utils.TYPE_CHECKING",
+}
+
+IMPORT_MODULES = ['pelican', 'pelican.cache', 'pelican.contents', 'pelican.generators', 'pelican.log', 'pelican.paginator', 'pelican.readers', 'pelican.rstdirectives', 'pelican.server', 'pelican.settings', 'pelican.tools.pelican_import', 'pelican.tools.pelican_quickstart', 'pelican.tools.pelican_themes', 'pelican.urlwrappers', 'pelican.utils', 'pelican.writers']
+IMPORT_CHECK = r"(?<![\w.])(?:pelican)\."
+IMPORT_STATEMENT = "import " + ", ".join(IMPORT_MODULES)
+
+PELICAN_HELP = [
+    "# pelican - مولد المواقع الثابتة",
+]
+
+_PELICAN_TOKEN = re.compile(
+    r"(?P<dot>\.)?"
+    r"(?P<word>(?!\d)[\w\u064B-\u065F\u0670]+)"
+    r"(?P<open>\s*\()?"
+)
+
+USER_NAMES = set()
+
+
+def _pelican_replace(match):
+    dot = match.group("dot")
+    word = match.group("word")
+    open_paren = match.group("open")
+    if word in USER_NAMES:
+        return match.group(0)
+    if dot:
+        return match.group(0)
+    if word in PELICAN_CONSTS:
+        return PELICAN_CONSTS[word]
+    if word in PELICAN_FUNCS:
+        return PELICAN_FUNCS[word] + (open_paren or "")
+    return match.group(0)
+
+
+def PELICAN_SUBSTITUTE(text):
+    """يترجم كلمات المكتبة في نص واحد ويُرجع المترجم."""
+    if not text:
+        return text
+    return _PELICAN_TOKEN.sub(_pelican_replace, text)
